@@ -1,0 +1,106 @@
+---
+// Soft glow that trails the cursor. Decorative only: ignores clicks, and stays
+// off for touch devices and for visitors who prefer reduced motion.
+---
+
+<div class="cursor-glow" data-cursor-glow aria-hidden="true"></div>
+
+<style lang="scss">
+  @use "sass:color";
+  @use "../styles/tokens" as *;
+
+  // Magenta between the two brand colors, so pink melts into violet
+  // without a dull band in the middle.
+  $blend: color.mix($primary, $secondary, 55%);
+
+  .cursor-glow {
+    // Section backgrounds are opaque, so the glow is a faint layer above them.
+    // It sits below the site header (z-index 50+).
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 45;
+    width: 520px;
+    height: 520px;
+    margin: -260px 0 0 -260px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle closest-side,
+      rgba($primary, 0.21) 0%,
+      rgba($primary, 0.16) 18%,
+      rgba($blend, 0.12) 38%,
+      rgba($secondary, 0.07) 60%,
+      rgba($secondary, 0.025) 82%,
+      rgba($secondary, 0) 100%
+    );
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity $dur-slow $ease-out;
+    will-change: transform;
+
+    &.is-active {
+      opacity: 1;
+    }
+
+    @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce), print {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const glow = document.querySelector<HTMLElement>("[data-cursor-glow]");
+  const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (glow && canHover && !reducedMotion) {
+    const FOLLOW_MS = 110; // higher = the glow trails further behind
+    let targetX = 0;
+    let targetY = 0;
+    let x = 0;
+    let y = 0;
+    let frame = 0;
+    let lastTime = 0;
+
+    const render = (now: number) => {
+      // Time-based easing, so the speed is the same on 60Hz and 144Hz screens.
+      const ease = 1 - Math.exp(-Math.min(now - lastTime, 50) / FOLLOW_MS);
+      lastTime = now;
+      x += (targetX - x) * ease;
+      y += (targetY - y) * ease;
+
+      const settled = Math.hypot(targetX - x, targetY - y) < 0.2;
+      if (settled) {
+        x = targetX;
+        y = targetY;
+      }
+      glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      frame = settled ? 0 : requestAnimationFrame(render);
+    };
+
+    window.addEventListener(
+      "pointermove",
+      (e) => {
+        if (e.pointerType === "touch") return;
+        targetX = e.clientX;
+        targetY = e.clientY;
+
+        if (!glow.classList.contains("is-active")) {
+          // Appear at the cursor instead of sliding in from the last position.
+          x = targetX;
+          y = targetY;
+          glow.classList.add("is-active");
+        }
+        if (!frame) {
+          lastTime = performance.now();
+          frame = requestAnimationFrame(render);
+        }
+      },
+      { passive: true },
+    );
+
+    document.documentElement.addEventListener("mouseleave", () => {
+      glow.classList.remove("is-active");
+    });
+  }
+</script>

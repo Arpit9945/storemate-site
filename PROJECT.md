@@ -179,3 +179,6 @@ Changelog below after the change is made.
   both `/storemate-crm` and `/storemate-connect` (7 and 5 categories respectively, covering
   every feature — not just headline highlights), making both product pages significantly
   more thorough per request.
+- **2026-12-27** — Added a smooth cursor glow on every page (`CursorGlow.astro`, included in
+  `BaseLayout.astro`). Off on touch devices and with `prefers-reduced-motion`. Removed the
+  `/mandavo` invitation page.

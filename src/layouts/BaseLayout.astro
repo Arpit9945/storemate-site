@@ -1,6 +1,7 @@
 ---
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import CursorGlow from "../components/CursorGlow.astro";
 import { site } from "../config/site";
 import "../styles/global.scss";
 
@@ -90,6 +91,7 @@ const googleAnalyticsId = "G-G1PPWM2MK5";
       <slot />
     </main>
     <Footer />
+    <CursorGlow />
 
     <script>
       const io = new IntersectionObserver(
