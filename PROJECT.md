@@ -182,3 +182,13 @@ Changelog below after the change is made.
 - **2026-12-27** — Added a smooth cursor glow on every page (`CursorGlow.astro`, included in
   `BaseLayout.astro`). Off on touch devices and with `prefers-reduced-motion`. Removed the
   `/mandavo` invitation page.
+- **2026-12-27 (later)** — Home page now leads with Storemate Connect: new `#connect` section with a
+  video-style 3D feature film (`product/ConnectFilm.astro` + `ConnectPhone.astro`, HTML/CSS, six
+  chapters, play/pause, no autoplay with `prefers-reduced-motion`), then every Connect feature in
+  `FeatureTabs`. Storemate CRM is a shorter section below it, and the tech marquee moved next to
+  Services. Product photos `connect-ring.webp` / `connect-bangles.webp` are 3D renders, not stock.
+  `whatsappStatus` in `site.ts` is now `live`.
+- **2026-12-27 (Connect copy)** — Connect, Products, FAQ and Terms now match the real feature list.
+  Removed claims for a developer API, single messages, pay-per-use pricing and sending to a saved
+  list (coming soon). The feature list lives in `src/data/connectFeatures.ts` (home + Connect page)
+  and the Pro price in `site.products.connect.proPrice`.

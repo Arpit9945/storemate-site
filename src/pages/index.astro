@@ -2,8 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../config/site';
 import { toTech } from '../data/techStack';
-
-const whatsappLive = site.products.connect.whatsappStatus !== 'coming-soon';
+import { connectGroups } from '../data/connectFeatures';
+import ConnectFilm from '../components/product/ConnectFilm.astro';
+import FeatureTabs from '../components/product/FeatureTabs.astro';
 
 // Two marquee rows: front-end & platforms, back-end & infrastructure
 const stackFront = toTech(['React JS', 'Next.js', 'Astro', 'TypeScript', 'JavaScript', 'Tailwind CSS', 'SCSS', 'WordPress', 'Shopify', 'WooCommerce', 'Figma', 'Vercel']);
@@ -38,15 +39,6 @@ const crmFeatures = [
   { icon: 'users', title: 'Customer history in one view', body: 'Every purchase, order, repair and exchange tied to the customer and searchable in seconds.' },
   { icon: 'wrench', title: 'Orders & repairs tracking', body: 'Custom orders and repair jobs with status and expected delivery dates, so nothing slips.' },
   { icon: 'receipt', title: 'GST-ready billing', body: 'Invoices with HSN codes, making charges and tax breakup built in — no separate billing tool.' },
-  { icon: 'trend', title: 'Daily rate updates', body: "Update today's gold and silver rates once — every quote and invoice follows automatically." },
-  { icon: 'shield', title: 'Staff access, kept simple', body: 'Give the counter, the workshop or managers exactly the access they need — nothing more.' },
-];
-
-const connectFeatures = [
-  { icon: 'message', title: 'Comment & DM automation', body: 'Someone comments on a post or reel — they get an instant reply in their DMs.' },
-  { icon: 'zap', title: 'Ice-breakers & keyword replies', body: 'Answer pricing, availability and store-hour questions the moment they come in.' },
-  { icon: 'sparkles', title: 'Story reply automation', body: 'Turn every story reaction into a real conversation, without opening Instagram.' },
-  { icon: 'moon', title: 'Away messages', body: 'Set store hours once and nobody waits till morning for a reply.' },
 ];
 
 const services = [
@@ -67,20 +59,24 @@ const steps = [
 
 const faqs = [
   {
+    q: 'Do I need to share my Instagram password for Storemate Connect?',
+    a: "No. Storemate Connect uses Instagram's official API, the same access Meta gives approved partners — your login credentials are never shared with us.",
+  },
+  {
+    q: 'Which Instagram account do I need for Storemate Connect?',
+    a: 'A Business or Creator account. You connect it with Instagram login, and can disconnect or reconnect it whenever you want.',
+  },
+  {
+    q: 'How do WhatsApp broadcasts work?',
+    a: 'Connect your WhatsApp Business number, pick an approved template and upload a CSV of customers. You see a preview before sending, and a sent and failed report after.',
+  },
+  {
     q: 'Do I need to change how I currently track inventory?',
     a: 'No. Storemate CRM is built around how jewellery businesses already track stock — by weight and purity — so the switch feels familiar from day one.',
   },
   {
-    q: 'Can I use Storemate CRM on my phone?',
-    a: 'Yes. Use it at the billing counter on a desktop, or check orders and customer history from your phone while you are away from the store.',
-  },
-  {
     q: 'Can I try it before paying?',
     a: 'Yes — Storemate CRM offers a free trial so you can set up your store and see it fit your workflow before committing.',
-  },
-  {
-    q: 'Do I need to share my Instagram password for Storemate Connect?',
-    a: "No. Storemate Connect uses Instagram's official API, the same access Meta gives approved partners — your login credentials are never shared with us.",
   },
   {
     q: 'Can you build something our products don’t cover?',
@@ -91,7 +87,7 @@ const faqs = [
 
 <BaseLayout
   title="Software that feels like yours"
-  description="Storemate is the studio behind Storemate CRM and Storemate Connect — purpose-built products and custom software services for businesses that refuse to settle for generic."
+  description="Storemate Connect auto-replies to Instagram comments, DMs and stories, and sends WhatsApp broadcasts. From the studio behind Storemate CRM and custom software services."
   active="home"
 >
   <!-- ================= HERO ================= -->
@@ -116,8 +112,8 @@ const faqs = [
       </h1>
 
       <p class="hero__lede reveal" style="--reveal-delay: 160ms;">
-        Use our products for jewellery stores today — or hire the team behind them to
-        design and build your website, web app or integration.
+        Put your Instagram and WhatsApp replies on autopilot with Storemate Connect — or
+        hire the team behind it to build your website, web app or integration.
       </p>
 
       <div class="hero__doors">
@@ -130,15 +126,15 @@ const faqs = [
           </div>
           <h2 class="door__title">Use what's ready</h2>
           <p class="door__text">
-            Billing, stock and customer records with Storemate CRM. Instagram replies on
-            autopilot with Storemate Connect.
+            Instagram replies and WhatsApp broadcasts with Storemate Connect. Billing and
+            stock with Storemate CRM.
           </p>
           <ul class="door__tags">
-            <li><span class="door__live" aria-hidden="true"></span>Storemate CRM</li>
             <li><span class="door__live" aria-hidden="true"></span>Storemate Connect</li>
+            <li><span class="door__live" aria-hidden="true"></span>Storemate CRM</li>
           </ul>
           <div class="door__media" aria-hidden="true">
-            <img src="/images/home/crm-dashboard.svg" alt="" width="960" height="620" fetchpriority="high" />
+            <img src="/images/home/connect-phone.svg" alt="" width="340" height="690" fetchpriority="high" />
           </div>
         </a>
 
@@ -170,34 +166,50 @@ const faqs = [
       </div>
 
       <p class="hero__help reveal" style="--reveal-delay: 380ms;">
+        <a href="#connect">See Storemate Connect in action <span aria-hidden="true">&darr;</span></a>
+        <span class="hero__help-sep" aria-hidden="true"></span>
         Not sure which fits? <a href="/contact">Tell us what you need <span aria-hidden="true">&rarr;</span></a>
       </p>
     </div>
   </section>
 
-  <!-- ================= TECH MARQUEE ================= -->
-  <section class="marquee-strip" aria-labelledby="stack-heading">
-    <div class="container marquee-strip__head">
-      <h2 id="stack-heading" class="marquee-strip__label">Our custom-build stack</h2>
-      <span class="marquee-strip__count">{stackFront.length + stackBack.length} technologies, one team</span>
-    </div>
-
-    {[stackFront, stackBack].map((row, r) => (
-      <div class:list={['marquee-strip__viewport', { 'marquee-strip__viewport--rev': r === 1 }]}>
-        <ul class="marquee-strip__track">
-          {[...row, ...row].map((t, i) => (
-            <li class="marquee-strip__item" aria-hidden={i >= row.length ? 'true' : undefined}>
-              <svg class="marquee-strip__logo" viewBox="0 0 32 32" aria-hidden="true" set:html={t.logo}></svg>
-              {t.name}
-            </li>
-          ))}
-        </ul>
+  <!-- ================= STOREMATE CONNECT ================= -->
+  <section class="section connect" id="connect" aria-labelledby="connect-heading">
+    <div class="container">
+      <div class="connect__head">
+        <div class="reveal">
+          <span class="eyebrow eyebrow--violet">Storemate Connect</span>
+          <h2 id="connect-heading" class="h2 connect__title">Every comment and DM, answered on autopilot.</h2>
+        </div>
+        <div class="reveal" style="--reveal-delay: 100ms;">
+          <p class="lede">
+            Someone asks the price at 11 PM. Connect replies in seconds, in your words, on
+            Instagram. And when you have news to share, it goes out on WhatsApp.
+          </p>
+          <div class="connect__actions">
+            <a href={site.products.connect.url} class="btn btn--primary btn--magnetic"><span>Connect your account</span></a>
+            <a href="/storemate-connect" class="text-link text-link--violet">Explore Storemate Connect <span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
       </div>
-    ))}
+
+      <div class="reveal" style="--reveal-delay: 160ms;">
+        <ConnectFilm />
+      </div>
+    </div>
   </section>
 
+  <FeatureTabs
+    tone="connect"
+    id="connect-features"
+    eyebrow="Inside Storemate Connect"
+    title="Everything Connect does for you."
+    lede="Instagram automation, WhatsApp broadcasts and your account, all in one place."
+    groups={connectGroups}
+  />
+
   <!-- ================= CRM SPOTLIGHT ================= -->
-  <section class="section section--alt spotlight" aria-labelledby="crm-heading">
+  <section class="section spotlight" aria-labelledby="crm-heading">
     <div class="container spotlight__grid">
       <div class="spotlight__media reveal reveal--left">
         <div class="spotlight__frame spotlight__frame--crm">
@@ -252,86 +264,6 @@ const faqs = [
     </div>
   </section>
 
-  <!-- ================= CONNECT SPOTLIGHT ================= -->
-  <section class="section spotlight spotlight--connect" aria-labelledby="connect-heading">
-    <div class="container spotlight__grid spotlight__grid--reverse">
-      <div class="spotlight__copy">
-        <div class="reveal">
-          <span class="badge badge--live">Instagram live</span>
-          <span class="eyebrow eyebrow--violet spotlight__eyebrow">Storemate Connect</span>
-          <h2 id="connect-heading" class="h3">Every Instagram question answered — instantly.</h2>
-          <p class="lede">
-            Customers ask about a piece at 11 PM. Storemate Connect replies in seconds,
-            in your words, so the conversation is still warm when you open in the morning.
-          </p>
-        </div>
-
-        <ul class="feature-grid-sm">
-          {connectFeatures.map((f, i) => (
-            <li class="mini-card reveal reveal--scale" style={`--reveal-delay: ${80 + i * 70}ms;`}>
-              <span class="icon-tile icon-tile--violet" aria-hidden="true">
-                <svg viewBox="0 0 24 24" set:html={icons[f.icon]}></svg>
-              </span>
-              <strong>{f.title}</strong>
-              <p>{f.body}</p>
-            </li>
-          ))}
-        </ul>
-
-        <div class="whatsapp-note reveal">
-          <span class="icon-tile icon-tile--green" aria-hidden="true">
-            <svg viewBox="0 0 24 24" set:html={icons.send}></svg>
-          </span>
-          <p>
-            <strong>WhatsApp template broadcasts</strong>
-            {whatsappLive
-              ? 'Send Meta-approved templates to your whole list or one customer — pay only for what you send.'
-              : 'Send updates and offers straight to your customers’ WhatsApp.'}
-          </p>
-          {!whatsappLive && <span class="badge badge--soon">Coming soon</span>}
-        </div>
-
-        <div class="spotlight__actions reveal">
-          <a href="/storemate-connect" class="btn btn--primary btn--magnetic"><span>Explore Storemate Connect</span></a>
-          <a href={site.products.connect.url} class="text-link text-link--violet">Connect your account <span aria-hidden="true">&rarr;</span></a>
-        </div>
-      </div>
-
-      <div class="spotlight__media spotlight__media--phone reveal reveal--scale">
-        <div class="phone-stage">
-          <span class="phone-stage__ring phone-stage__ring--one" aria-hidden="true"></span>
-          <span class="phone-stage__ring phone-stage__ring--two" aria-hidden="true"></span>
-          <img
-            class="phone-stage__phone"
-            src="/images/home/connect-phone.svg"
-            alt="An Instagram DM conversation where Storemate Connect automatically replies with a necklace's price and reserves it"
-            width="340"
-            height="690"
-            loading="lazy"
-          />
-          <div class="float-card float-card--reply" aria-hidden="true">
-            <span class="float-card__icon float-card__icon--violet">
-              <svg viewBox="0 0 24 24" set:html={icons.zap}></svg>
-            </span>
-            <span>
-              <strong>Keyword: “price”</strong>
-              <small>Auto-reply sent to DMs</small>
-            </span>
-          </div>
-          <div class="float-card float-card--story" aria-hidden="true">
-            <span class="float-card__icon float-card__icon--rose">
-              <svg viewBox="0 0 24 24" set:html={icons.sparkles}></svg>
-            </span>
-            <span>
-              <strong>Story reaction</strong>
-              <small>turned into a conversation</small>
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- ================= CONNECTED SUITE ================= -->
   <section class="section section--alt suite" aria-labelledby="suite-heading">
     <div class="container">
@@ -376,6 +308,27 @@ const faqs = [
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- ================= TECH MARQUEE ================= -->
+  <section class="marquee-strip" aria-labelledby="stack-heading">
+    <div class="container marquee-strip__head">
+      <h2 id="stack-heading" class="marquee-strip__label">Our custom-build stack</h2>
+      <span class="marquee-strip__count">{stackFront.length + stackBack.length} technologies, one team</span>
+    </div>
+
+    {[stackFront, stackBack].map((row, r) => (
+      <div class:list={['marquee-strip__viewport', { 'marquee-strip__viewport--rev': r === 1 }]}>
+        <ul class="marquee-strip__track">
+          {[...row, ...row].map((t, i) => (
+            <li class="marquee-strip__item" aria-hidden={i >= row.length ? 'true' : undefined}>
+              <svg class="marquee-strip__logo" viewBox="0 0 32 32" aria-hidden="true" set:html={t.logo}></svg>
+              {t.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
   </section>
 
   <!-- ================= SERVICES ================= -->
@@ -511,16 +464,16 @@ const faqs = [
 
         <div class="cta__copy">
           <span class="eyebrow cta__eyebrow">Get started</span>
-          <h2 id="cta-heading" class="h3">Ready to see Storemate in action?</h2>
-          <p class="lede">Try a product today, or tell us what you need built — we'll tell you honestly if we're the right fit.</p>
+          <h2 id="cta-heading" class="h3">Ready to put your replies on autopilot?</h2>
+          <p class="lede">Start with Storemate Connect today, or tell us what you need built — we'll tell you honestly if we're the right fit.</p>
           <div class="hero__actions">
-            <a href={site.products.crm.url} class="btn btn--on-dark btn--magnetic"><span>Start free with CRM</span></a>
+            <a href={site.products.connect.url} class="btn btn--on-dark btn--magnetic"><span>Start with Connect</span></a>
             <a href="/contact" class="btn cta__ghost btn--magnetic"><span>Talk about a custom build</span></a>
           </div>
         </div>
 
         <div class="cta__media" aria-hidden="true">
-          <img src="/images/home/gst-invoice.svg" alt="" width="320" height="300" loading="lazy" />
+          <img src="/images/home/connect-phone.svg" alt="" width="340" height="690" loading="lazy" />
         </div>
       </div>
     </div>
@@ -818,6 +771,12 @@ const faqs = [
     }
   }
 
+  .door--products .door__media {
+    img { width: 290px; margin-inline: auto; border-radius: 42px 42px 0 0; }
+
+    @media (max-width: 640px) { img { width: 250px; } }
+  }
+
   .door--custom .door__media img {
     width: 470px;
     box-shadow: 0 0 0 1px rgba(#fff, 0.08), 0 -12px 40px -18px #000;
@@ -826,6 +785,18 @@ const faqs = [
   }
 
   .door:hover .door__media img { transform: translate(-8px, -10px); }
+
+  .hero__help-sep {
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 $space-3;
+    border-radius: 50%;
+    background: $line;
+    vertical-align: middle;
+
+    @media (max-width: 640px) { display: block; width: 0; height: $space-3; }
+  }
 
   .hero__help {
     margin-top: $space-6;
@@ -842,82 +813,10 @@ const faqs = [
     }
   }
 
-  /* ---- floating notification cards (used in the Connect spotlight) ---- */
-  .float-card {
-    position: absolute;
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px 10px 10px;
-    border-radius: 16px;
-    background: rgba(#fff, 0.92);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba($line, 0.9);
-    box-shadow: 0 18px 40px -16px rgba($ink, 0.28);
-    white-space: nowrap;
-    animation: cardBob 6s ease-in-out infinite;
-
-    strong {
-      display: block;
-      font-size: 0.8125rem;
-      font-weight: $fw-bold;
-      color: $ink;
-      line-height: 1.3;
-    }
-
-    small {
-      display: block;
-      font-size: 0.72rem;
-      color: $muted;
-      line-height: 1.3;
-    }
-
-    @media (max-width: 640px) {
-      padding: 7px 10px 7px 7px;
-      gap: 8px;
-
-      strong { font-size: 0.72rem; }
-      small { display: none; }
-    }
-  }
-
-  .float-card__icon {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    flex-shrink: 0;
-    color: #fff;
-
-    svg {
-      width: 17px;
-      height: 17px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    @media (max-width: 640px) { width: 28px; height: 28px; }
-  }
-
-  .float-card__icon--violet { background: linear-gradient(135deg, #9B5CF6, $secondary); }
-  .float-card__icon--rose { background: linear-gradient(135deg, #F45C7C, $primary); }
-
   @keyframes cardBob {
     0%, 100% { transform: translateY(0); }
     50% { transform: translateY(-8px); }
   }
-
-  @keyframes phoneFloat {
-    0%, 100% { transform: translateY(0) rotate(-3deg); }
-    50% { transform: translateY(-14px) rotate(-1deg); }
-  }
-
-  @keyframes orbitTurn { to { transform: rotate(360deg); } }
 
   /* ============================================================
      TECH MARQUEE — two rows, opposite directions
@@ -1075,7 +974,38 @@ const faqs = [
   }
 
   /* ============================================================
-     SPOTLIGHTS
+     STOREMATE CONNECT
+     ============================================================ */
+  .connect { scroll-margin-top: 72px; }
+
+  .connect__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: $space-5 $space-8;
+    margin-bottom: $space-7;
+
+    @media (max-width: 900px) { grid-template-columns: 1fr; margin-bottom: $space-6; }
+  }
+
+  .connect__title {
+    margin-top: $space-3;
+    font-weight: $fw-black;
+    letter-spacing: -0.035em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .connect__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: $space-4 $space-5;
+    margin-top: $space-5;
+  }
+
+  /* ============================================================
+     CRM SPOTLIGHT
      ============================================================ */
   .spotlight { overflow: hidden; }
 
@@ -1088,15 +1018,6 @@ const faqs = [
     @media (max-width: 1024px) {
       grid-template-columns: 1fr;
       gap: $space-7;
-    }
-  }
-
-  .spotlight__grid--reverse {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-
-    @media (max-width: 1024px) {
-      grid-template-columns: 1fr;
-      .spotlight__media { order: -1; }
     }
   }
 
@@ -1183,101 +1104,6 @@ const faqs = [
       flex-direction: row;
       gap: $space-4;
     }
-  }
-
-  /* Connect */
-  .feature-grid-sm {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: $space-4;
-    margin-top: $space-7;
-
-    @media (max-width: 560px) { grid-template-columns: 1fr; }
-  }
-
-  .mini-card {
-    padding: $space-5;
-    border-radius: 20px;
-    border: 1px solid $line;
-    background: #fff;
-    transition: border-color $dur-base $ease-out, box-shadow $dur-base $ease-out, transform $dur-base $ease-out;
-
-    &:hover {
-      border-color: rgba($secondary, 0.3);
-      box-shadow: 0 20px 40px -24px rgba($secondary-dark, 0.35);
-      transform: translateY(-3px);
-    }
-
-    strong { display: block; margin-top: $space-4; font-weight: $fw-bold; }
-    p { margin-top: 4px; font-size: 0.9rem; color: $ink-soft; line-height: 1.55; }
-  }
-
-  .whatsapp-note {
-    display: flex;
-    align-items: center;
-    gap: $space-4;
-    margin-top: $space-4;
-    padding: $space-4 $space-5;
-    border-radius: 20px;
-    border: 1px dashed rgba(#1A9E5C, 0.35);
-    background: rgba(#1A9E5C, 0.04);
-
-    p { flex: 1; font-size: 0.9rem; color: $ink-soft; line-height: 1.5; }
-    strong { display: block; color: $ink; }
-
-    @media (max-width: 480px) {
-      flex-wrap: wrap;
-      .badge { margin-left: 60px; }
-    }
-  }
-
-  .spotlight__media--phone {
-    padding: 0;
-    display: flex;
-    justify-content: center;
-  }
-
-  .phone-stage {
-    position: relative;
-    width: min(100%, 440px);
-    aspect-ratio: 1 / 1.15;
-    display: grid;
-    place-items: center;
-  }
-
-  .phone-stage__ring {
-    position: absolute;
-    border-radius: 50%;
-    inset: 6%;
-    border: 1px dashed rgba($secondary, 0.3);
-    animation: orbitTurn 40s linear infinite;
-  }
-
-  .phone-stage__ring--one {
-    background: radial-gradient(circle, rgba($secondary, 0.14), rgba($primary, 0.06) 45%, transparent 70%);
-  }
-
-  .phone-stage__ring--two {
-    inset: 20%;
-    border-color: rgba($primary, 0.3);
-    animation-direction: reverse;
-    animation-duration: 30s;
-  }
-
-  .phone-stage__phone {
-    position: relative;
-    width: 58%;
-    height: auto;
-    filter: drop-shadow(0 40px 50px rgba($ink, 0.3));
-    animation: phoneFloat 8s ease-in-out infinite;
-  }
-
-  .float-card--reply { top: 18%; left: -2%; }
-  .float-card--story { bottom: 16%; right: -2%; animation-delay: -3s; }
-
-  @media (max-width: 640px) {
-    .float-card--reply { left: 0; }
-    .float-card--story { right: 0; }
   }
 
   /* ============================================================
@@ -1844,10 +1670,7 @@ const faqs = [
      MOBILE TUNING + REDUCED MOTION
      ============================================================ */
   @media (prefers-reduced-motion: reduce) {
-    .float-card,
     .spotlight__invoice,
-    .phone-stage__ring,
-    .phone-stage__phone,
     .suite__wire span,
     .cta__media img,
     .hero__scribble path,

@@ -1,0 +1,639 @@
+---
+/**
+ * Storemate Connect feature film — a looping, video-style 3D scene built in
+ * HTML/CSS: one phone that turns between six chapters, with cards floating
+ * around it. The stage is decorative (aria-hidden); the chapter list below it
+ * carries the same story as real text.
+ *
+ * All stage sizes are in `em`, driven by one font-size on `.film__world`, so
+ * the whole scene scales with its container.
+ */
+import { icons } from '../../data/icons';
+import ConnectPhone from './ConnectPhone.astro';
+
+const chapters = [
+  { title: 'Comments to DMs', body: 'Reply to every comment, or only to your keywords. In public, in DM, or both.' },
+  { title: 'Follow-to-unlock', body: 'Ask for a follow first, then send the DM. A follow-up can go out later.' },
+  { title: 'DMs & stories', body: 'Tap-to-ask questions, keyword replies, story replies and a welcome message.' },
+  { title: 'Away hours', body: 'Set your days and timings once. Late-night messages still get an answer.' },
+  { title: 'WhatsApp broadcasts', body: 'Upload a CSV and send approved templates, personalised for each customer.' },
+  { title: 'Activity & control', body: 'See every reply and its status, and pause all automations in one click.' },
+];
+
+const followUps = ['30 min', '1 hr', '4 hr', '12 hr', '23 hr'];
+const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const csvMap = [
+  ['name', 'Customer name'],
+  ['phone', 'WhatsApp number'],
+  ['offer', 'Offer text'],
+];
+---
+
+<div class="film is-paused" data-film>
+  <div class="film__stage" data-film-stage aria-hidden="true">
+    <div class="film__world" data-view="0" data-film-world>
+      <span class="film__glow film__glow--violet"></span>
+      <span class="film__glow film__glow--rose"></span>
+      <span class="film__floor"></span>
+
+      <div class="film__orbit" data-film-orbit>
+        <span class="film__ring film__ring--one"></span>
+        <span class="film__ring film__ring--two"></span>
+
+        <ConnectPhone />
+
+        <!-- ===== floating cards, two or three per chapter ===== -->
+        <div class="card card--l is-active" data-scene="0">
+          <span class="card__icon"><svg viewBox="0 0 24 24" set:html={icons.zap}></svg></span>
+          <div><strong>Keyword matched</strong><small>“price” on this reel</small></div>
+        </div>
+        <div class="card card--r card--stack is-active" data-scene="0">
+          <div class="card__product">
+            <img src="/images/home/connect-ring.webp" alt="" width="640" height="640" loading="lazy" />
+            <div><small>Direct message</small><strong>Hi Riya, here are the details.</strong></div>
+          </div>
+          <span class="card__btn">View product</span>
+          <span class="card__btn">Get directions</span>
+          <span class="card__btn">Talk to us</span>
+        </div>
+
+        <div class="card card--l" data-scene="1">
+          <span class="card__icon card__icon--rose"><svg viewBox="0 0 24 24" set:html={icons.user}></svg></span>
+          <div><strong>New follower</strong><small>Follow first, then the DM</small></div>
+        </div>
+        <div class="card card--r card--stack" data-scene="1">
+          <small>Follow-up DM after</small>
+          <div class="chips">
+            {followUps.map((t) => <span class:list={[{ 'is-on': t === '4 hr' }]}>{t}</span>)}
+          </div>
+          <small>Sent once the customer replies or taps a button</small>
+        </div>
+
+        <div class="card card--l" data-scene="2">
+          <span class="card__icon card__icon--rose"><svg viewBox="0 0 24 24" set:html={icons.sparkles}></svg></span>
+          <div><strong>Story reply</strong><small>Answered in DM</small></div>
+        </div>
+        <div class="card card--r" data-scene="2">
+          <span class="card__icon"><svg viewBox="0 0 24 24" set:html={icons.zap}></svg></span>
+          <div><strong>“catalog”</strong><small>Keyword reply sent</small></div>
+        </div>
+        <div class="card card--m" data-scene="2">
+          <span class="card__icon"><svg viewBox="0 0 24 24" set:html={icons.message}></svg></span>
+          <div><strong>Default reply</strong><small>When no keyword matches</small></div>
+        </div>
+
+        <div class="card card--l" data-scene="3">
+          <span class="card__icon"><svg viewBox="0 0 24 24" set:html={icons.moon}></svg></span>
+          <div><strong>Away message on</strong><small>Outside business hours</small></div>
+        </div>
+        <div class="card card--r card--stack" data-scene="3">
+          <small>Business hours (IST)</small>
+          <div class="chips chips--days">
+            {days.map((d, i) => <span class:list={[{ 'is-on': i < 6 }]}>{d}</span>)}
+          </div>
+          <strong>10:00 AM to 8:00 PM</strong>
+        </div>
+
+        <div class="card card--l card--stack" data-scene="4">
+          <small>customers.csv, columns matched</small>
+          {csvMap.map(([from, to]) => (
+            <p class="map"><code>{from}</code><span></span><b>{to}</b></p>
+          ))}
+        </div>
+        <div class="card card--r card--stack" data-scene="4">
+          <small>Broadcast report</small>
+          <div class="report"><strong>248</strong><small>sent</small><strong class="is-bad">2</strong><small>failed</small></div>
+          <span class="meter"><i></i></span>
+        </div>
+        <div class="card card--m" data-scene="4">
+          <span class="card__icon card__icon--rose"><svg viewBox="0 0 24 24" set:html={icons.shield}></svg></span>
+          <div><strong>1 wrong number</strong><small>Caught before sending</small></div>
+        </div>
+
+        <div class="card card--l" data-scene="5">
+          <span class="toggle"></span>
+          <div><strong>All automations</strong><small>Pause in one click</small></div>
+        </div>
+        <div class="card card--r" data-scene="5">
+          <span class="card__icon card__icon--green"><svg viewBox="0 0 24 24" set:html={icons.wallet}></svg></span>
+          <div><strong>₹500 added</strong><small>Wallet, via Razorpay</small></div>
+        </div>
+        <div class="card card--m" data-scene="5">
+          <span class="card__icon"><svg viewBox="0 0 24 24" set:html={icons.instagram}></svg></span>
+          <div><strong>Instagram connected</strong><small>Business or Creator</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="film__controls">
+    <button type="button" class="film__play" data-film-play aria-label="Play feature film">
+      <svg class="film__icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+      <svg class="film__icon-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+    </button>
+
+    <ol class="film__chapters">
+      {chapters.map((c, i) => (
+        <li>
+          <button
+            type="button"
+            class:list={['chapter', { 'is-active': i === 0 }]}
+            data-film-chapter
+            aria-current={i === 0 ? 'true' : undefined}
+          >
+            <span class="chapter__track"><span class="chapter__fill" data-film-fill></span></span>
+            <span class="chapter__title">{c.title}</span>
+            <span class="chapter__body">{c.body}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+  </div>
+</div>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  $green: #1A9E5C;
+  $violet-soft: #B795FF;
+
+  .film { position: relative; }
+
+  /* ============================================================
+     STAGE
+     ============================================================ */
+  .film__stage {
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    border-radius: 32px;
+    background: radial-gradient(ellipse at 50% 0%, #3A2150 0%, $ink 62%);
+    box-shadow: 0 40px 80px -48px rgba($secondary-dark, 0.7);
+    user-select: none;
+
+    @media (max-width: 640px) { border-radius: 24px; }
+  }
+
+  .film__world {
+    position: relative;
+    height: 36em;
+    font-size: clamp(12px, 1.5cqw, 17px);
+    line-height: 1.35;
+    color: $ink;
+    perspective: 72em;
+
+    // where each card group floats (from the stage centre)
+    --l: -19em, -7.5em, 5em;
+    --r: 19em, 5.5em, 7em;
+    --m: -18em, 8.5em, 2em;
+    --tilt: 16deg;
+
+    @container (max-width: 759px) {
+      height: 41em;
+      font-size: min(4cqw, 17px);
+      --l: -3.4em, -18em, 5em;
+      --r: 2.6em, 18em, 6em;
+      --tilt: 6deg;
+    }
+  }
+
+  .film__glow {
+    position: absolute;
+    width: 34em;
+    height: 34em;
+    border-radius: 50%;
+    opacity: 0.5;
+    transition: transform 1.8s $ease-out;
+  }
+
+  .film__glow--violet {
+    left: 50%;
+    top: -4em;
+    margin-left: -32em;
+    background: radial-gradient(circle closest-side, rgba($secondary, 0.75), transparent);
+  }
+
+  .film__glow--rose {
+    left: 50%;
+    bottom: -8em;
+    background: radial-gradient(circle closest-side, rgba($primary, 0.55), transparent);
+  }
+
+  /* perspective grid floor — the site's grid motif, laid flat */
+  .film__floor {
+    position: absolute;
+    left: 50%;
+    bottom: -13em;
+    width: 110em;
+    height: 40em;
+    margin-left: -55em;
+    background-image:
+      linear-gradient(to right, rgba($violet-soft, 0.3) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba($violet-soft, 0.3) 1px, transparent 1px);
+    background-size: 4em 4em;
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000, transparent);
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000, transparent);
+    transform: rotateX(76deg);
+    animation: floorMove 6s linear infinite;
+  }
+
+  @keyframes floorMove { to { background-position: 0 4em; } }
+
+  .film__orbit {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--py, 0) * -5deg)) rotateY(calc(var(--px, 0) * 8deg));
+    transition: transform 0.9s $ease-out;
+  }
+
+  .film__ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 32em;
+    height: 32em;
+    margin: -16em 0 0 -16em;
+    border-radius: 50%;
+    border: 1px solid rgba($violet-soft, 0.3);
+    border-top-color: $primary;
+    animation: ringTurn 16s linear infinite;
+
+    &--two {
+      width: 42em;
+      height: 42em;
+      margin: -21em 0 0 -21em;
+      border-color: rgba(#fff, 0.09);
+      border-bottom-color: $violet-soft;
+      animation-duration: 26s;
+      animation-direction: reverse;
+    }
+  }
+
+  @keyframes ringTurn {
+    from { transform: translate3d(0, 10em, -21em) rotateX(72deg) rotateZ(0); }
+    to { transform: translate3d(0, 10em, -21em) rotateX(72deg) rotateZ(360deg); }
+  }
+
+  [data-view='1'] .film__glow, [data-view='3'] .film__glow, [data-view='5'] .film__glow { transform: translateX(7em); }
+
+  /* ============================================================
+     FLOATING CARDS — fly in from depth, then hold
+     ============================================================ */
+  .card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    width: max-content;
+    max-width: 17em;
+    padding: 0.75em 1.1em 0.75em 0.75em;
+    border-radius: 1.2em;
+    background: #fff;
+    box-shadow: 0 1.6em 3em -1em rgba(#000, 0.55);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, var(--anchor, -50%)) translate3d(var(--at)) translate3d(0, 3em, -16em) rotateY(calc(var(--turn) * -3));
+    transition: transform 0.8s cubic-bezier(0.55, 0, 0.8, 0.4), opacity 0.45s ease, visibility 0s 0.8s;
+
+    strong { display: block; font-size: 0.88em; line-height: 1.3; }
+    small { display: block; font-size: 0.74em; color: $muted; }
+
+    &.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, var(--anchor, -50%)) translate3d(var(--at)) rotateY(var(--turn));
+      transition: transform 1.3s cubic-bezier(0.22, 1, 0.36, 1) var(--wait), opacity 0.6s ease var(--wait), visibility 0s;
+    }
+  }
+
+  .card--l { --at: var(--l); --turn: var(--tilt); --wait: 0.9s; }
+  .card--r { --at: var(--r); --turn: calc(var(--tilt) * -1); --wait: 1.9s; }
+  .card--m { --at: var(--m); --turn: var(--tilt); --wait: 2.6s; }
+
+  @container (max-width: 759px) {
+    .card { max-width: 15.5em; }
+    .card--l { --anchor: 0%; }
+    .card--r { --anchor: -100%; }
+    .card--m, .card__btn ~ .card__btn { display: none; } // keep the phone screen readable
+  }
+
+  .card--stack {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5em;
+    min-width: 13.5em;
+    padding: 1em;
+  }
+
+  .card__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2.3em;
+    height: 2.3em;
+    border-radius: 0.75em;
+    background: $secondary;
+    color: #fff;
+
+    svg { width: 1.2em; height: 1.2em; }
+    &--rose { background: $primary; }
+    &--green { background: $green; }
+  }
+
+  .card__icon svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .card__product {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+
+    img { width: 3.4em; height: 3.4em; border-radius: 0.8em; object-fit: cover; }
+  }
+
+  .card__btn {
+    padding: 0.5em;
+    border-radius: 0.7em;
+    background: $secondary-tint;
+    color: $secondary;
+    font-size: 0.78em;
+    font-weight: $fw-bold;
+    text-align: center;
+  }
+
+  .chips {
+    display: flex;
+    gap: 0.3em;
+
+    span { padding: 0.3em 0.55em; border-radius: 99px; background: $paper-alt; color: $ink-soft; font-size: 0.7em; font-weight: $fw-bold; }
+    .is-on { background: $secondary; color: #fff; }
+    &--days span { width: 2.2em; padding: 0.4em 0; text-align: center; }
+  }
+
+  .map {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    font-size: 0.78em;
+
+    code { padding: 0.2em 0.5em; border-radius: 0.4em; background: $paper-alt; font-size: 0.95em; }
+    span { flex: 1; min-width: 1.4em; height: 2px; background: linear-gradient(90deg, $line, $green); }
+  }
+
+  .report {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35em;
+
+    strong { font-size: 1.5em; }
+    .is-bad { margin-left: 0.5em; color: $primary; }
+  }
+
+  .meter {
+    height: 0.45em;
+    border-radius: 99px;
+    background: $primary-tint;
+    overflow: hidden;
+
+    i { display: block; height: 100%; width: 98%; border-radius: inherit; background: $green; transform-origin: left; }
+  }
+
+  .toggle {
+    flex-shrink: 0;
+    width: 2.7em;
+    height: 1.55em;
+    padding: 0.2em;
+    border-radius: 99px;
+    background: $green;
+
+    &::after { content: ''; display: block; width: 1.15em; height: 1.15em; margin-left: auto; border-radius: 50%; background: #fff; }
+  }
+
+  .is-active .meter i { animation: fill 1.6s $ease-out 2.2s both; }
+
+  @keyframes fill { from { transform: scaleX(0); } to { transform: none; } }
+
+  .film.is-paused .film__stage :global(*) { animation-play-state: paused; }
+
+  /* ============================================================
+     CONTROLS
+     ============================================================ */
+  .film__controls {
+    display: flex;
+    align-items: flex-start;
+    gap: $space-5;
+    margin-top: $space-5;
+
+    @media (max-width: 760px) { flex-direction: column; gap: $space-4; }
+  }
+
+  .film__play {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: $ink;
+    color: #fff;
+    transition: background $dur-base $ease-out;
+
+    &:hover { background: $secondary; }
+    svg { width: 22px; height: 22px; fill: currentColor; }
+
+    @media (max-width: 760px) {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 44px;
+      height: 44px;
+      background: rgba(#fff, 0.16);
+      svg { width: 18px; height: 18px; }
+    }
+  }
+
+  .film__icon-pause, .film.is-playing .film__icon-play { display: none; }
+  .film.is-playing .film__icon-pause { display: block; }
+
+  .film__chapters {
+    flex: 1;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: $space-4;
+
+    @media (max-width: 1080px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 640px) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: $space-3 $space-4; }
+  }
+
+  .chapter {
+    display: block;
+    width: 100%;
+    padding-block: $space-2;
+    text-align: left;
+
+    &:hover .chapter__title { color: $secondary; }
+  }
+
+  .chapter__track {
+    display: block;
+    height: 3px;
+    border-radius: 3px;
+    background: $line;
+    overflow: hidden;
+  }
+
+  .chapter__fill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: $brand-gradient;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .chapter__title {
+    display: block;
+    margin-top: $space-3;
+    font-size: 0.95rem;
+    font-weight: $fw-bold;
+    line-height: 1.3;
+    transition: color $dur-base $ease-out;
+  }
+
+  .chapter__body {
+    display: block;
+    margin-top: $space-1;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: $ink-soft;
+  }
+
+  .chapter.is-active .chapter__title { color: $secondary; }
+
+  /* Reduced motion: no autoplay, every chapter shows its finished frame. */
+  @media (prefers-reduced-motion: reduce) {
+    .film.is-paused .film__stage :global(*),
+    .film__stage :global(*) {
+      animation-delay: 0s !important;
+      animation-play-state: running !important;
+      transition-delay: 0s !important;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach((film) => {
+    const CHAPTER_MS = 6000;
+
+    const stage = film.querySelector<HTMLElement>('[data-film-stage]')!;
+    const world = film.querySelector<HTMLElement>('[data-film-world]')!;
+    const orbit = film.querySelector<HTMLElement>('[data-film-orbit]')!;
+    const play = film.querySelector<HTMLButtonElement>('[data-film-play]')!;
+    const chapters = [...film.querySelectorAll<HTMLButtonElement>('[data-film-chapter]')];
+    const fills = [...film.querySelectorAll<HTMLElement>('[data-film-fill]')];
+    const scenes = [...film.querySelectorAll<HTMLElement>('[data-scene]')];
+
+    let current = 0;
+    let elapsed = 0;
+    let wantsPlay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let inView = false;
+    let frame = 0;
+    let last = 0;
+
+    const paintProgress = () => {
+      fills.forEach((fill, i) => {
+        const done = i < current ? 1 : i === current ? Math.min(elapsed / CHAPTER_MS, 1) : 0;
+        fill.style.transform = `scaleX(${done})`;
+      });
+    };
+
+    const show = (index: number) => {
+      current = index;
+      elapsed = 0;
+      world.dataset.view = String(index);
+      scenes.forEach((scene) => {
+        const on = scene.dataset.scene === String(index);
+        if (on && scene.classList.contains('is-active')) {
+          // Same chapter again: drop the class for a moment to replay it.
+          scene.classList.remove('is-active');
+          void scene.offsetWidth;
+        }
+        scene.classList.toggle('is-active', on);
+      });
+      chapters.forEach((chapter, i) => {
+        chapter.classList.toggle('is-active', i === index);
+        if (i === index) chapter.setAttribute('aria-current', 'true');
+        else chapter.removeAttribute('aria-current');
+      });
+      paintProgress();
+    };
+
+    const tick = (now: number) => {
+      // Cap the gap, so returning from a background tab does not skip ahead.
+      elapsed += Math.min(now - last, 100);
+      last = now;
+      if (elapsed >= CHAPTER_MS) show((current + 1) % chapters.length);
+      else paintProgress();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const sync = () => {
+      const running = wantsPlay && inView;
+      film.classList.toggle('is-paused', !running);
+      film.classList.toggle('is-playing', wantsPlay);
+      play.setAttribute('aria-label', wantsPlay ? 'Pause feature film' : 'Play feature film');
+      cancelAnimationFrame(frame);
+      if (running) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    play.addEventListener('click', () => {
+      wantsPlay = !wantsPlay;
+      sync();
+    });
+
+    chapters.forEach((chapter, i) => {
+      chapter.addEventListener('click', () => {
+        show(i);
+        // A paused film would freeze on an empty first frame, so picking a
+        // chapter starts it (reduced motion already shows the finished frame).
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) wantsPlay = true;
+        sync();
+      });
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        inView = entry.isIntersecting;
+        sync();
+      },
+      { threshold: 0.25 },
+    ).observe(stage);
+
+    // The scene leans gently toward the cursor.
+    if (window.matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      stage.addEventListener('pointermove', (e) => {
+        const box = stage.getBoundingClientRect();
+        orbit.style.setProperty('--px', (((e.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+        orbit.style.setProperty('--py', (((e.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+      });
+      stage.addEventListener('pointerleave', () => {
+        orbit.style.setProperty('--px', '0');
+        orbit.style.setProperty('--py', '0');
+      });
+    }
+
+    sync();
+  });
+</script>

@@ -7,126 +7,69 @@ import PairCard from '../components/product/PairCard.astro';
 import ProductFaq from '../components/product/ProductFaq.astro';
 import ProductCta from '../components/product/ProductCta.astro';
 import { icons } from '../data/icons';
+import { connectGroups } from '../data/connectFeatures';
 import { site } from '../config/site';
 
 const instagramFeatures = [
   {
     icon: 'message',
-    title: 'Comment & DM automation',
-    body: 'Set a keyword or reply to every comment on a post or reel — the moment someone asks about a piece, they get an instant reply in their DMs.',
+    title: 'Comment automation',
+    body: 'Reply to every comment on a post or reel, or only to your keywords. In a public comment, in DM, or both.',
   },
   {
-    icon: 'sparkles',
-    title: 'Story reply automation',
-    body: 'Turn every story reaction into a conversation automatically, without opening Instagram.',
+    icon: 'user',
+    title: 'Follow-to-unlock',
+    body: 'Ask for a follow first, then send the DM with up to 3 buttons. A follow-up DM can go out later.',
   },
   {
     icon: 'zap',
     title: 'Ice-breakers & keyword replies',
-    body: 'Quick-reply buttons greet new conversations, and keyword triggers answer common questions instantly — pricing, availability, store hours.',
+    body: 'Up to 4 tap-to-ask questions with instant answers, and automatic replies to words like “price” or “catalog”.',
+  },
+  {
+    icon: 'sparkles',
+    title: 'Story replies',
+    body: 'Reply automatically when someone answers your stories: all of them, or one live story you pick.',
   },
   {
     icon: 'moon',
-    title: 'Away messages',
-    body: 'Set store hours once, and customers get an automatic reply outside them — so no one is left waiting until morning.',
-  },
-];
-
-const instagramGroups = [
-  {
-    title: 'Comment & DM automation',
-    items: [
-      'Trigger on any comment, or only on specific keywords',
-      'Reply via public comment, DM, or both at once',
-      'Up to 3 buttons per DM reply — open a link, or send a scripted follow-up',
-      'Follow-to-unlock gating — require a follow before the DM content unlocks',
-      'Per-rule enable/disable toggle, no need to delete and rebuild',
-    ],
+    title: 'Welcome, default & away messages',
+    body: 'Greet first-time DMs, cover questions no keyword matches, and reply outside the business hours you set.',
   },
   {
-    title: 'DM automation tools',
-    items: [
-      'Ice-breaker quick-reply buttons for new conversations',
-      'Keyword-triggered DM replies',
-      'Story-reply automation — reply automatically when someone reacts to your story',
-      "Welcome message for a customer's very first DM",
-      "Default fallback reply for anything that doesn't match a keyword",
-      'Away message scheduling, set by day of week and time',
-    ],
-  },
-  {
-    title: 'Content, activity & reporting',
-    items: [
-      'Grid view of all your Reels and posts, pulled directly from Instagram',
-      'Filter by all / posts / reels, with adjustable page size',
-      'Assign or edit automation rules directly from the grid',
-      'Unified activity feed — every automated comment and DM reply in one place',
-      'Filter activity by comments or DMs, with summary stats at a glance',
-    ],
+    icon: 'chart',
+    title: 'Activity log & stats',
+    body: 'See who wrote what, what matched and whether the reply was sent. Pause all automations in one click.',
   },
 ];
 
 const whatsappFeatures = [
   {
     icon: 'send',
-    title: 'Template broadcasts',
-    body: 'Send a Meta-approved template to your entire customer list in one broadcast — new arrivals, offers, or updates, out in one send.',
+    title: 'Bulk broadcasts from a CSV',
+    body: 'Upload your customers in a CSV and send an approved template, personalised for each one.',
   },
   {
-    icon: 'user',
-    title: 'Single message sending',
-    body: "Send an approved template to one customer at a time, for one-off updates that don't need a full broadcast.",
+    icon: 'shield',
+    title: 'Mistakes caught early',
+    body: 'Columns are matched automatically, and wrong numbers or empty fields are flagged before you send.',
   },
   {
-    icon: 'code',
-    title: 'API access per template',
-    body: 'Every approved template comes with its own API, so your developer can trigger individual WhatsApp messages directly from your own systems or website.',
+    icon: 'check',
+    title: 'Preview, then report',
+    body: 'Check the message before it goes out, and see how many were sent or failed after.',
   },
   {
     icon: 'list',
-    title: 'Full message log',
-    body: 'Every message sent is recorded against the customer and the exact date and time — a complete, searchable send history.',
+    title: 'Message history',
+    body: 'Every message stays on record, with the reason if one could not be delivered.',
   },
   {
     icon: 'wallet',
-    title: 'Pay-per-use pricing',
-    body: "No flat monthly WhatsApp fee — you're billed only for the messages you actually send.",
+    title: 'Wallet with Razorpay',
+    body: 'Add money when you need it, and see your balance, stats and every transaction.',
   },
 ];
-
-const whatsappGroups = [
-  {
-    title: 'Broadcast & single messaging',
-    items: [
-      'Send any Meta-approved template as a broadcast to your full customer list',
-      'Send the same template as a single, one-off message to an individual customer',
-      'Works for marketing updates, order notifications, or any approved template category',
-    ],
-  },
-  {
-    title: 'Developer API access',
-    items: [
-      'Every approved template is exposed as its own API endpoint',
-      'Trigger individual customer messages programmatically from your own website, app, or backend',
-      'Useful for order confirmations, delivery updates, or custom workflows outside the Storemate dashboard',
-    ],
-  },
-  {
-    title: 'Message records & pricing',
-    items: [
-      'Every sent message logged against the customer and the exact send time',
-      'Searchable history — useful for support, audits, or confirming what a customer was told and when',
-      'Pay-per-use billing — pay only for messages sent, with no flat subscription cost for WhatsApp',
-    ],
-  },
-];
-
-// One tabbed breakdown for both channels
-const groupIcons = ['message', 'zap', 'grid', 'send', 'code', 'list'];
-const allGroups = [
-  ...instagramGroups.map((g) => ({ ...g, channel: 'Instagram' })),
-  ...whatsappGroups.map((g) => ({ ...g, channel: 'WhatsApp' })),
-].map((g, i) => ({ ...g, icon: groupIcons[i] }));
 
 const faqs = [
   {
@@ -135,7 +78,7 @@ const faqs = [
   },
   {
     q: 'Will my Instagram replies sound robotic?',
-    a: 'You write every message yourself, in your own words — Storemate Connect just sends it at the right moment. Nothing is generated automatically unless you choose to.',
+    a: 'You write every message yourself, in your own words — Storemate Connect just sends it at the right moment.',
   },
   {
     q: "What happens to a question my Instagram automation doesn't cover?",
@@ -146,16 +89,20 @@ const faqs = [
     a: "No. Storemate Connect connects through Instagram's and WhatsApp's official APIs, so your login credentials are never shared with us.",
   },
   {
-    q: 'Is WhatsApp automation live, or still coming soon?',
-    a: 'It’s live. Broadcasts and single messages using Meta-approved templates, the per-template developer API, and the full message log are all available now.',
+    q: 'Which Instagram account do I need?',
+    a: 'A Business or Creator account. You connect it with Instagram login, and can disconnect or reconnect it whenever you want.',
   },
   {
-    q: 'How does WhatsApp pricing work?',
-    a: "WhatsApp messaging on Storemate Connect is pay-per-use — you're billed for the messages you actually send, with no flat monthly fee for the WhatsApp side.",
+    q: 'How do WhatsApp broadcasts work?',
+    a: 'Connect your WhatsApp Business number, pick an approved template and upload a CSV of customers. You see a preview before sending, and a sent and failed report after.',
   },
   {
-    q: 'Can my developer send WhatsApp messages from our own website or app?',
-    a: "Yes. Every Meta-approved template gets its own API, so your developer can trigger individual WhatsApp messages programmatically from your own systems.",
+    q: 'Can I send to a saved customer list?',
+    a: 'Not yet. Today you upload a CSV for each broadcast. Sending to your saved customer list is coming soon.',
+  },
+  {
+    q: 'How much does Storemate Connect cost?',
+    a: `The Pro plan is ${site.products.connect.proPrice.label}, and you can apply a coupon code if you have one. The wallet is separate: you add money to it with Razorpay.`,
   },
 ];
 
@@ -164,7 +111,7 @@ const canonicalUrl = new URL('/storemate-connect', site.url).toString();
 
 <BaseLayout
   title="Instagram & WhatsApp Marketing Automation Tool | Storemate Connect"
-  description="Automate Instagram comments & DMs, plus WhatsApp broadcasts, single messages, and developer API sends on approved templates — pay-per-use, full message history."
+  description="Auto-reply to Instagram comments, DMs and story replies, and send personalised WhatsApp broadcasts from a CSV with approved templates, reports and full history."
   active="connect"
 >
   <!-- SoftwareApplication schema -->
@@ -177,11 +124,12 @@ const canonicalUrl = new URL('/storemate-connect', site.url).toString();
       operatingSystem: 'All',
       applicationCategory: 'BusinessApplication',
       description:
-        'Storemate Connect auto-replies to Instagram comments, DMs, and story replies, and sends WhatsApp broadcasts and single messages using Meta-approved templates, with a developer API per template and a full message send log.',
+        'Storemate Connect auto-replies to Instagram comments, DMs, and story replies, and sends personalised WhatsApp broadcasts from a CSV using approved templates, with a sent and failed report and message history.',
       url: canonicalUrl,
       offers: {
         '@type': 'Offer',
-        price: '0.00',
+        name: 'Pro plan (monthly)',
+        price: String(site.products.connect.proPrice.amount),
         priceCurrency: 'INR',
       },
     })}
@@ -224,10 +172,10 @@ const canonicalUrl = new URL('/storemate-connect', site.url).toString();
     badge="Instagram + WhatsApp live"
     title="Instagram and WhatsApp,"
     accent="handled from one place."
-    lede="Auto-reply to Instagram comments, DMs, and story replies instantly — and send Meta-approved WhatsApp templates as broadcasts, single messages, or straight from your own systems via API."
+    lede="Auto-reply to Instagram comments, DMs and story replies in your own words, and send personalised WhatsApp broadcasts with approved templates."
     primary={{ label: 'Open Storemate Connect', href: site.products.connect.url }}
     secondary={{ label: "See what's inside", href: '#instagram' }}
-    checks={['Instagram, official API', 'WhatsApp, pay-per-use', 'Message log included']}
+    checks={['Instagram, official API', 'WhatsApp broadcasts', `Pro plan ${site.products.connect.proPrice.label}`]}
   >
     <div slot="visual" class="cx-visual" aria-hidden="true">
       <span class="cx-visual__ring cx-visual__ring--one"></span>
@@ -236,12 +184,12 @@ const canonicalUrl = new URL('/storemate-connect', site.url).toString();
 
       <div class="cx-card cx-card--keyword">
         <span class="cx-card__icon cx-card__icon--violet"><svg viewBox="0 0 24 24" set:html={icons.zap}></svg></span>
-        <span><strong>Keyword: “price”</strong><small>Reply sent to DMs in 2 sec</small></span>
+        <span><strong>Keyword: “price”</strong><small>Reply sent in DM</small></span>
       </div>
 
       <div class="cx-card cx-card--story">
         <span class="cx-card__icon cx-card__icon--rose"><svg viewBox="0 0 24 24" set:html={icons.sparkles}></svg></span>
-        <span><strong>Story reaction</strong><small>Turned into a conversation</small></span>
+        <span><strong>Story reply</strong><small>Answered in DM</small></span>
       </div>
 
       <div class="cx-card cx-card--wa">
@@ -256,7 +204,7 @@ const canonicalUrl = new URL('/storemate-connect', site.url).toString();
     id="instagram"
     eyebrow="Instagram automation"
     title="Every Instagram interaction, covered."
-    intro="Comments, DMs and story replies answered the moment they arrive — in your words, through Instagram's official API."
+    intro="Comments, DMs and story replies answered in your words, through Instagram's official API."
     items={instagramFeatures}
     badge="Live"
   />
@@ -265,8 +213,8 @@ const canonicalUrl = new URL('/storemate-connect', site.url).toString();
     tone="connect"
     id="whatsapp"
     eyebrow="WhatsApp messaging"
-    title="Meta-approved templates, sent your way."
-    intro="Broadcast to your whole list, message one customer, or trigger sends from your own systems — and only pay for what you send."
+    title="One CSV, a personal message for everyone."
+    intro="Connect your WhatsApp Business number, pick an approved template and send it to your customers in one go."
     items={whatsappFeatures}
     badge="Live"
     dark
@@ -278,7 +226,7 @@ const canonicalUrl = new URL('/storemate-connect', site.url).toString();
     eyebrow="In detail"
     title="Every feature, by category."
     lede="A closer look at everything Storemate Connect does on Instagram and WhatsApp."
-    groups={allGroups}
+    groups={connectGroups}
   />
 
   <PairCard

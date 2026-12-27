@@ -1,0 +1,841 @@
+---
+/**
+ * The 3D phone inside ConnectFilm: metal body, side keys, glass, and one screen
+ * per chapter. ConnectFilm toggles `.is-active` on the `[data-scene]` screens
+ * and sets `data-view` on the world, which turns the phone. Sizes are in `em`.
+ *
+ * Chats are shown from the customer's phone: their messages on the right, the
+ * store's automatic replies on the left.
+ */
+import { icons } from '../../data/icons';
+
+const EDGE_LAYERS = 9;
+
+// App glyphs, 24×24, stroked
+const glyph = {
+  back: '<path d="m15 4-8 8 8 8"/>',
+  heart: '<path d="M12 20.5S3.5 15.6 3.5 9.4A4.6 4.6 0 0 1 12 6.9a4.6 4.6 0 0 1 8.5 2.5c0 6.2-8.5 11.1-8.5 11.1Z"/>',
+  bubble: '<path d="M20.7 17A9.6 9.6 0 1 0 17 20.6l4 1Z"/>',
+  plane: '<path d="M21.5 3 9.6 10.4M21.5 3l-6.8 18.4-5.1-11L2 5.3Z"/>',
+  save: '<path d="M6 3.5h12v17l-6-5-6 5Z"/>',
+  phone: '<path d="M21 16.5v3a2 2 0 0 1-2.2 2A18 18 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h3l1.7 4.5-2 1.7a14 14 0 0 0 5.6 5.6l1.7-2Z"/>',
+  video: '<rect x="2" y="6" width="13.5" height="12" rx="3"/><path d="m15.5 11 6-3.5v9l-6-3.5"/>',
+  camera: '<path d="M4 7.5h3.5L9 5h6l1.5 2.5H20a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/>',
+  mic: '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/>',
+  image: '<rect x="3" y="3.5" width="18" height="17" rx="4"/><circle cx="8.5" cy="9" r="1.6"/><path d="m3.5 17 5-4.5 4 3.5 3-2.5 5 4"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
+  link: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 19V8a1.5 1.5 0 0 1 1.5-1.5h5"/>',
+  person: '<circle cx="12" cy="9" r="4.2" fill="currentColor" stroke="none"/><path d="M3.5 23a8.5 8.5 0 0 1 17 0Z" fill="currentColor" stroke="none"/>',
+};
+
+const iceBreakers = ['What are your timings?', 'Do you deliver?', 'Show new arrivals', 'Talk to the team'];
+const log = [
+  { who: 'riya.shah', what: 'Comment: “price”', status: 'Sent' },
+  { who: 'meet_patel', what: 'Story reply', status: 'Sent' },
+  { who: 'nisha.k', what: 'DM: “catalog”', status: 'Sent' },
+  { who: 'dev.joshi', what: 'Comment: “size?”', status: 'Failed' },
+];
+const bars = [38, 52, 44, 70, 61, 88, 76];
+
+const status = [
+  { cls: 'light', time: '9:41' },
+  { cls: '', time: '9:42' },
+  { cls: '', time: '9:44' },
+  { cls: 'light', time: '11:42' },
+  { cls: '', time: '11:02' },
+  { cls: '', time: '6:30' },
+];
+---
+
+{/* Small shared pieces are repeated per screen so each screen can cross-fade whole. */}
+<div class="phone">
+  <div class="phone__float">
+    {Array.from({ length: EDGE_LAYERS }, (_, i) => (
+      <span class:list={['phone__edge', { 'phone__edge--rim': i === 0 || i === EDGE_LAYERS - 1 }]} style={`--n: ${i + 1};`}></span>
+    ))}
+    <span class="phone__key phone__key--action"></span>
+    <span class="phone__key phone__key--up"></span>
+    <span class="phone__key phone__key--down"></span>
+    <span class="phone__key phone__key--power"></span>
+
+    <div class="phone__body">
+      <div class="phone__screen">
+        {status.map((s, i) => (
+          <div class:list={['scr', `scr--${i}`, { 'is-active': i === 0 }]} data-scene={i}>
+            <div class:list={['bar', { 'bar--light': s.cls === 'light' }]}>
+              <b>{s.time}</b>
+              <svg viewBox="0 0 66 14">
+                <path d="M1 10h2.6v3H1zM5.2 7.5h2.6V13H5.2zM9.4 5H12v8H9.4zM13.6 2h2.6v11h-2.6z" />
+                <path d="M29 2.6c2.7 0 5.1 1 6.9 2.7l1.2-1.3A11.7 11.7 0 0 0 29 .9c-3.1 0-6 1.2-8.1 3.1l1.2 1.3A10 10 0 0 1 29 2.6Zm0 3.7c1.7 0 3.200.6 4.3 1.7l1.2-1.3A8 8 0 0 0 29 4.6a8 8 0 0 0-5.5 2.1L24.7 8A6.2 6.2 0 0 1 29 6.3Zm0 3.5c-.9 0-1.600.3-2.200.8L29 13l2.2-2.4c-.6-.5-1.3-.8-2.2-.8Z" />
+                <rect x="42.6" y="1.6" width="19" height="10.8" rx="3.2" fill="none" stroke="currentColor" opacity=".45" />
+                <rect x="44.3" y="3.3" width="13" height="7.4" rx="1.8" />
+                <path d="M63 5.2v3.6c.9-.3 1.4-1 1.4-1.8s-.5-1.5-1.4-1.8Z" opacity=".5" />
+              </svg>
+            </div>
+
+            {/* 1 · Reel with its comments open */}
+            {i === 0 && (
+              <Fragment>
+                <img class="reel" src="/images/home/connect-ring.webp" alt="" width="640" height="640" loading="lazy" />
+                <div class="reel__rail">
+                  <span class="is-liked"><svg viewBox="0 0 24 24" set:html={glyph.heart}></svg>1,204</span>
+                  <span><svg viewBox="0 0 24 24" set:html={glyph.bubble}></svg>86</span>
+                  <span><svg viewBox="0 0 24 24" set:html={glyph.plane}></svg></span>
+                  <span><svg viewBox="0 0 24 24" set:html={glyph.save}></svg></span>
+                </div>
+                <div class="sheet">
+                  <span class="sheet__grip"></span>
+                  <strong class="sheet__title">Comments</strong>
+                  <div class="cmt a" style="--d: 0.6s;">
+                    <span class="pic pic--a"><svg viewBox="0 0 24 24" set:html={glyph.person}></svg></span>
+                    <p><b>riya.shah <i>2m</i></b>Price please?<small>Reply</small></p>
+                    <svg class="cmt__like" viewBox="0 0 24 24" set:html={glyph.heart}></svg>
+                  </div>
+                  <div class="cmt cmt--reply a" style="--d: 2s;">
+                    <span class="pic pic--store"></span>
+                    <p><b>yourstore <i>now</i></b>Sent you the details in DM.<small>Reply</small></p>
+                    <svg class="cmt__like" viewBox="0 0 24 24" set:html={glyph.heart}></svg>
+                  </div>
+                  <div class="auto a" style="--d: 2.6s;">
+                    <svg viewBox="0 0 24 24" set:html={icons.zap}></svg>Replied automatically
+                  </div>
+                  <div class="write">
+                    <span class="pic pic--a"><svg viewBox="0 0 24 24" set:html={glyph.person}></svg></span>
+                    <span class="write__box">Add a comment…</span>
+                  </div>
+                </div>
+              </Fragment>
+            )}
+
+            {/* 2, 3, 4 · Instagram DM */}
+            {(i === 1 || i === 2 || i === 3) && (
+              <Fragment>
+                <div class="head">
+                  <svg class="head__back" viewBox="0 0 24 24" set:html={glyph.back}></svg>
+                  <span class="pic pic--store"></span>
+                  <span class="head__name"><b>yourstore</b><small>Business chat</small></span>
+                  <svg viewBox="0 0 24 24" set:html={glyph.phone}></svg>
+                  <svg viewBox="0 0 24 24" set:html={glyph.video}></svg>
+                </div>
+
+                <div class="chat">
+                  {i === 1 && (
+                    <Fragment>
+                      <span class="when">Today 9:42 AM</span>
+                      <p class="msg msg--me a" style="--d: 0.3s;">Catalog</p>
+                      <div class="msg msg--store msg--card a" style="--d: 1s;">
+                        <span class="msg__text">Follow us to unlock the full catalogue.</span>
+                        <span class="msg__btn msg__btn--swap" style="--d: 2.1s;">
+                          <span>Follow</span><span><svg viewBox="0 0 24 24" set:html={icons.check}></svg>Following</span>
+                        </span>
+                      </div>
+                      <div class="msg msg--store msg--card a" style="--d: 2.9s;">
+                        <img src="/images/home/connect-ring.webp" alt="" width="640" height="640" loading="lazy" />
+                        <span class="msg__text">Thank you! Here it is.</span>
+                        <span class="msg__btn">Open catalogue</span>
+                      </div>
+                    </Fragment>
+                  )}
+
+                  {i === 2 && (
+                    <Fragment>
+                      <div class="intro">
+                        <span class="pic pic--store"></span>
+                        <b>yourstore</b>
+                        <small>Jewellery</small>
+                      </div>
+                      <div class="ice">
+                        {iceBreakers.map((q, n) => (
+                          <span class:list={['a', { 'ice--tap': n === 0 }]} style={`--d: ${0.4 + n * 0.12}s;`}>{q}</span>
+                        ))}
+                      </div>
+                      <p class="msg msg--me a" style="--d: 2.1s;">What are your timings?</p>
+                      <p class="msg msg--store a" style="--d: 2.9s;">10 AM to 8 PM, Mon to Sat.</p>
+                    </Fragment>
+                  )}
+
+                  {i === 3 && (
+                    <Fragment>
+                      <span class="when">Today 11:42 PM</span>
+                      <p class="msg msg--me a" style="--d: 0.4s;">Hi, are you open?</p>
+                      <p class="msg msg--me msg--next a" style="--d: 0.8s;">Want to see this one tomorrow</p>
+                      <div class="msg msg--me msg--photo a" style="--d: 1.1s;">
+                        <img src="/images/home/connect-ring.webp" alt="" width="640" height="640" loading="lazy" />
+                      </div>
+                      <div class="late">
+                        <span class="typing"><i></i><i></i><i></i></span>
+                        <p class="msg msg--store a" style="--d: 2.6s;">Thanks for writing! We're closed right now and open at 10 AM. We'll reply first thing.</p>
+                      </div>
+                    </Fragment>
+                  )}
+                </div>
+
+                <div class="input">
+                  <span class="input__cam"><svg viewBox="0 0 24 24" set:html={glyph.camera}></svg></span>
+                  <span class="input__hint">Message…</span>
+                  <svg viewBox="0 0 24 24" set:html={glyph.mic}></svg>
+                  <svg viewBox="0 0 24 24" set:html={glyph.image}></svg>
+                </div>
+              </Fragment>
+            )}
+
+            {/* 5 · WhatsApp */}
+            {i === 4 && (
+              <Fragment>
+                <div class="head head--wa">
+                  <svg class="head__back" viewBox="0 0 24 24" set:html={glyph.back}></svg>
+                  <span class="pic pic--store"></span>
+                  <span class="head__name"><b>Your Store</b><small>Business account</small></span>
+                  <svg viewBox="0 0 24 24" set:html={glyph.video}></svg>
+                  <svg viewBox="0 0 24 24" set:html={glyph.phone}></svg>
+                </div>
+                <div class="chat chat--wa">
+                  <span class="when">Today</span>
+                  <div class="wa a" style="--d: 0.9s;">
+                    <img src="/images/home/connect-bangles.webp" alt="" width="640" height="640" loading="lazy" />
+                    <p>Hi <b>Riya</b>, our new bangle collection is here. Enjoy <b>10% off</b> this week.<time>11:02 AM</time></p>
+                    <span class="wa__btn"><svg viewBox="0 0 24 24" set:html={glyph.link}></svg>View collection</span>
+                  </div>
+                  <div class="wa wa--me a" style="--d: 2.6s;">
+                    <p>Lovely! Open today?<time>11:04 AM <svg viewBox="0 0 18 11"><path d="m1 6 3.5 3.5L11 1.5M7.5 8.5l1 1L16 1.5" /></svg></time></p>
+                  </div>
+                </div>
+                <div class="input input--wa">
+                  <svg viewBox="0 0 24 24" set:html={glyph.plus}></svg>
+                  <span class="input__hint"></span>
+                  <svg viewBox="0 0 24 24" set:html={glyph.camera}></svg>
+                  <svg viewBox="0 0 24 24" set:html={glyph.mic}></svg>
+                </div>
+              </Fragment>
+            )}
+
+            {/* 6 · Activity */}
+            {i === 5 && (
+              <div class="dash">
+                <strong class="dash__title">Activity</strong>
+                <div class="dash__total a" style="--d: 0.3s;">
+                  <span><small>Total replies</small><strong>128</strong></span>
+                  <span class="dash__bars">
+                    {bars.map((h, n) => <i style={`--h: ${h}%; --d: ${0.5 + n * 0.07}s;`}></i>)}
+                  </span>
+                </div>
+                <div class="dash__pair">
+                  <span class="a" style="--d: 0.45s;"><small>Comments</small><strong>74</strong></span>
+                  <span class="a" style="--d: 0.6s;"><small>DMs sent</small><strong>54</strong></span>
+                </div>
+                <div class="log">
+                  {log.map((l, n) => (
+                    <p class="a" style={`--d: ${1 + n * 0.35}s;`}>
+                      <span class:list={['pic', `pic--${'abcd'[n]}`]}><svg viewBox="0 0 24 24" set:html={glyph.person}></svg></span>
+                      <span class="log__text"><b>{l.who}</b><small>{l.what}</small></span>
+                      <em class:list={[{ 'is-bad': l.status === 'Failed' }]}>{l.status}</em>
+                    </p>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <span class:list={['home', { 'home--light': i === 3 }]}></span>
+          </div>
+        ))}
+
+        <span class="island"><i></i></span>
+        <span class="glass"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style lang="scss">
+  @use '../../styles/tokens' as *;
+
+  // Colours the real apps use, so the screens read as Instagram / WhatsApp
+  $ig-text: #0C1014;
+  $ig-grey: #737373;
+  $ig-bubble: #EFEFEF;
+  $ig-blue: #4150F7;
+  $wa-green: #1A7F5A;
+  $turn: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ============================================================
+     BODY — stacked slices give the metal frame real thickness
+     ============================================================ */
+  .phone {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 15em;
+    height: 30.8em;
+    margin: -15.4em 0 0 -7.5em;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
+    transition: transform 1.5s $turn;
+    --rx: 7deg;
+    --ry: -24deg;
+    --rz: 2deg;
+    --shine: -18%;
+  }
+
+  :global([data-view='1']) .phone { --rx: 4deg; --ry: 22deg; --rz: -2deg; --shine: 22%; }
+  :global([data-view='2']) .phone { --rx: 9deg; --ry: -16deg; --rz: 1deg; --shine: -8%; }
+  :global([data-view='3']) .phone { --rx: 3deg; --ry: 26deg; --rz: -1deg; --shine: 28%; }
+  :global([data-view='4']) .phone { --rx: 8deg; --ry: -20deg; --rz: 3deg; --shine: -14%; }
+  :global([data-view='5']) .phone { --rx: 5deg; --ry: 16deg; --rz: 0deg; --shine: 14%; }
+
+  .phone__float {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: phoneBob 7s ease-in-out infinite;
+  }
+
+  @keyframes phoneBob {
+    0%, 100% { transform: translateY(-0.35em); }
+    50% { transform: translateY(0.45em); }
+  }
+
+  .phone__edge,
+  .phone__body {
+    position: absolute;
+    inset: 0;
+    border-radius: 2.5em;
+  }
+
+  .phone__edge {
+    background: linear-gradient(180deg, #A9A3A0, #6E6967 12%, #8D8784 38%, #5B5654 62%, #8A8481 86%, #B5AFAB);
+    transform: translateZ(calc(var(--n) * -0.15em));
+
+    &--rim { background: linear-gradient(180deg, #E9E4DF, #A39D99 14%, #D5CFCA 40%, #8F8985 64%, #D0CAC5 88%, #F2EDE8); }
+  }
+
+  .phone__edge:nth-child(9) { box-shadow: 0 2.4em 3.4em 0.4em rgba(#000, 0.5); }
+
+  .phone__key {
+    position: absolute;
+    width: 0.8em;
+    border-radius: 0.2em;
+    background: linear-gradient(90deg, #77716E, #CFC9C4 45%, #77716E);
+    transform-style: preserve-3d;
+
+    &--action, &--up, &--down { left: -0.16em; transform: translateZ(-0.75em) rotateY(-90deg); transform-origin: left; margin-left: 0; }
+    &--action { top: 5.4em; height: 1.1em; }
+    &--up { top: 7.6em; height: 2.1em; }
+    &--down { top: 10.2em; height: 2.1em; }
+    &--power { right: -0.16em; top: 8.4em; height: 3.4em; transform: translateZ(-0.75em) rotateY(90deg); transform-origin: right; }
+  }
+
+  .phone__body {
+    padding: 0.42em;
+    background: #050506;
+    box-shadow:
+      inset 0 0 0 0.09em #D9D3CE,
+      inset 0 0 0 0.15em #57524F,
+      inset 0 0 0.5em 0.1em #000;
+  }
+
+  .phone__screen {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 2.1em;
+    background: #000;
+    color: $ig-text;
+    font-family: -apple-system, 'SF Pro Text', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.3;
+  }
+
+  .island {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 0.62em;
+    width: 4.1em;
+    height: 1.2em;
+    margin-left: -2.05em;
+    border-radius: 99px;
+    background: #000;
+
+    i {
+      position: absolute;
+      right: 0.32em;
+      top: 0.32em;
+      width: 0.56em;
+      height: 0.56em;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 34%, #5C78B8 0 8%, #18233F 32%, #06080E 68%);
+    }
+  }
+
+  /* light sliding over the glass as the phone turns */
+  .glass {
+    position: absolute;
+    z-index: 3;
+    inset: -10% -60%;
+    background: linear-gradient(112deg, transparent 38%, rgba(#fff, 0.2) 43%, rgba(#fff, 0.06) 50%, transparent 50.3%, transparent 54%, rgba(#fff, 0.08) 54.3%, transparent 60%);
+    transform: translateX(var(--shine));
+    transition: transform 1.9s $turn;
+    pointer-events: none;
+  }
+
+  /* ============================================================
+     SCREENS
+     ============================================================ */
+  .scr {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.6s $ease-out, visibility 0s 0.6s;
+
+    &.is-active {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.6s $ease-out;
+    }
+
+    svg {
+      flex-shrink: 0;
+      width: 1.25em;
+      height: 1.25em;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+  }
+
+  .bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    height: 2.45em;
+    padding: 0.15em 1em 0 1.45em;
+
+    b { font-size: 0.78em; font-weight: 600; }
+    svg { width: 3.5em; height: 0.75em; fill: currentColor; stroke: none; }
+    &--light { color: #fff; }
+  }
+
+  .home {
+    position: absolute;
+    left: 50%;
+    bottom: 0.4em;
+    width: 5em;
+    height: 0.24em;
+    margin-left: -2.5em;
+    border-radius: 99px;
+    background: $ig-text;
+
+    &--light { background: #fff; }
+  }
+
+  .pic {
+    display: grid;
+    place-items: end center;
+    flex-shrink: 0;
+    width: 1.8em;
+    height: 1.8em;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #DBDFE4;
+    color: #fff;
+
+    svg { width: 92%; height: 92%; }
+
+    &--b { background: #C9D8E8; }
+    &--c { background: #E8D3CB; }
+    &--d { background: #D3DCCB; }
+
+    // store photo with the story ring around it
+    &--store {
+      background:
+        url('/images/home/connect-ring.webp') 38% 22% / 210% content-box content-box no-repeat,
+        linear-gradient(#fff, #fff) content-box,
+        linear-gradient(45deg, #FEC053, #F2203E 45%, #B729A8 75%, #5342D6) border-box;
+      padding: 0.16em;
+    }
+  }
+
+  /* ---- 1 · reel + comments ---- */
+  .scr--0 { background: #DFD8D4; }
+
+  .reel {
+    position: absolute;
+    left: 0;
+    top: 0.9em;
+    width: 100%;
+    max-width: none;
+    height: 14.4em;
+    object-fit: cover;
+    transform-origin: 50% 80%;
+    mask-image: linear-gradient(transparent, #000 2em);
+    -webkit-mask-image: linear-gradient(transparent, #000 2em);
+    animation: slowZoom 9s ease-in-out infinite alternate;
+  }
+
+  .scr--0 .bar { color: #1B1414; }
+
+  @keyframes slowZoom { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+  .reel__rail {
+    position: absolute;
+    right: 0.55em;
+    top: 4.4em;
+    display: grid;
+    justify-items: center;
+    gap: 0.75em;
+    color: #fff;
+    filter: drop-shadow(0 0.05em 0.25em rgba(#000, 0.55));
+
+    span { display: grid; justify-items: center; gap: 0.15em; font-size: 0.6em; font-weight: 600; }
+    svg { width: 2.2em; height: 2.2em; }
+    .is-liked svg { fill: #FF3040; stroke: #FF3040; }
+  }
+
+  .sheet {
+    position: absolute;
+    inset: 13.4em 0 0;
+    padding: 0.5em 0.85em;
+    border-radius: 1em 1em 0 0;
+    background: #fff;
+    box-shadow: 0 -0.4em 1.2em rgba(#000, 0.16);
+  }
+
+  .sheet__grip { display: block; width: 2.2em; height: 0.24em; margin: 0 auto; border-radius: 9px; background: #C9CCD1; }
+  .sheet__title { display: block; padding: 0.55em 0 0.6em; margin: 0 -1.05em; border-bottom: 1px solid #EDEDED; font-size: 0.8em; text-align: center; }
+
+  .cmt {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55em;
+    margin-top: 0.75em;
+
+    p { flex: 1; font-size: 0.75em; }
+    b { display: block; font-weight: 600; font-size: 0.93em; }
+    i { margin-left: 0.2em; font-style: normal; font-weight: 400; color: $ig-grey; }
+    small { display: block; margin-top: 0.25em; font-size: 0.86em; font-weight: 600; color: $ig-grey; }
+    .cmt__like { width: 0.75em; height: 0.75em; margin-top: 0.7em; color: $ig-grey; }
+    &--reply { margin-left: 2.3em; .pic { width: 1.5em; height: 1.5em; } }
+  }
+
+  .auto {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    width: fit-content;
+    margin: 0.7em 0 0 6.4em;
+    padding: 0.3em 0.7em;
+    border-radius: 99px;
+    background: $secondary-tint;
+    color: $secondary;
+    font-size: 0.62em;
+    font-weight: 700;
+
+    svg { width: 1.2em; height: 1.2em; stroke-width: 2.4; }
+  }
+
+  .write {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.55em 0.8em 1.3em;
+    border-top: 1px solid #EDEDED;
+    background: #fff;
+
+    &__box { flex: 1; padding: 0.55em 1em; border: 1px solid #DBDBDB; border-radius: 99px; font-size: 0.7em; color: $ig-grey; }
+  }
+
+  /* ---- shared chat chrome ---- */
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 0.55em;
+    flex-shrink: 0;
+    padding: 0.3em 0.8em 0.6em 0.5em;
+    border-bottom: 1px solid #EFEFEF;
+
+    svg { width: 1.2em; height: 1.2em; }
+    .head__back { width: 1.1em; stroke-width: 2.2; }
+
+    &--wa { background: #F6F5F3; border-color: #DEDBD6; .pic { padding: 0; } }
+  }
+
+  .scr--4 .bar { background: #F6F5F3; }
+
+  .head__name {
+    flex: 1;
+    min-width: 0;
+    b { display: block; font-size: 0.8em; font-weight: 600; line-height: 1.2; }
+    small { display: block; font-size: 0.62em; color: $ig-grey; }
+  }
+
+  .chat {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    padding: 0.7em 0.65em;
+  }
+
+  .when { align-self: center; font-size: 0.6em; font-weight: 500; color: $ig-grey; }
+
+  .msg {
+    max-width: 80%;
+    border-radius: 1.4em;
+    font-size: 0.78em;
+
+    &--me { align-self: flex-end; background: linear-gradient(#9B3DF5, #5B51F8); color: #fff; }
+    &--store { align-self: flex-start; background: $ig-bubble; }
+    &--next { margin-top: -0.35em; }
+    &--photo { width: 8em; background: none; }
+    img { display: block; width: 100%; height: auto; border-radius: inherit; }
+  }
+
+  p.msg { padding: 0.6em 0.95em; }
+
+  .msg--card {
+    width: 82%;
+    padding: 0.35em;
+    border-radius: 1.2em;
+
+    img { height: 7.2em; object-fit: cover; object-position: 50% 22%; border-radius: 0.95em; }
+  }
+
+  .msg__text { display: block; padding: 0.5em 0.6em; }
+
+  .msg__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3em;
+    margin-top: 0.25em;
+    padding: 0.55em;
+    border-radius: 0.8em;
+    background: #fff;
+    color: $ig-text;
+    font-weight: 600;
+
+    svg { width: 1em; height: 1em; stroke-width: 3; }
+  }
+
+  .msg__btn--swap {
+    display: grid;
+    span { grid-area: 1 / 1; display: flex; align-items: center; justify-content: center; gap: 0.3em; }
+    span:first-child { color: $ig-blue; }
+    span:last-child { opacity: 0; }
+  }
+
+  .intro {
+    display: grid;
+    justify-items: center;
+    padding: 0.1em 0;
+
+    .pic { width: 2.9em; height: 2.9em; padding: 0.2em; }
+    b { margin-top: 0.3em; font-size: 0.86em; font-weight: 600; }
+    small { font-size: 0.66em; color: $ig-grey; }
+  }
+
+  .ice {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.35em;
+
+    span { padding: 0.42em 0.9em; border-radius: 99px; border: 1px solid #DBDBDB; font-size: 0.7em; font-weight: 500; }
+  }
+
+  .late { display: grid; align-items: start; .msg, .typing { grid-area: 1 / 1; } }
+
+  .typing {
+    display: inline-flex;
+    gap: 0.22em;
+    width: fit-content;
+    padding: 0.65em 0.75em;
+    border-radius: 99px;
+    background: #2A2A2D;
+    opacity: 0;
+
+    i { width: 0.36em; height: 0.36em; border-radius: 50%; background: #A8A8A8; animation: dot 1s ease-in-out infinite; }
+    i:nth-child(2) { animation-delay: 0.15s; }
+    i:nth-child(3) { animation-delay: 0.3s; }
+  }
+
+  @keyframes dot { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  .input {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    flex-shrink: 0;
+    margin: 0 0.55em 1.15em;
+    padding: 0.28em 0.7em 0.28em 0.28em;
+    border-radius: 99px;
+    background: $ig-bubble;
+
+    svg { width: 1.1em; height: 1.1em; }
+    &__hint { flex: 1; font-size: 0.72em; color: $ig-grey; }
+    &__cam {
+      display: grid;
+      place-items: center;
+      width: 1.75em;
+      height: 1.75em;
+      border-radius: 50%;
+      background: linear-gradient(#9B3DF5, #5B51F8);
+      color: #fff;
+      svg { width: 1em; height: 1em; }
+    }
+  }
+
+  /* ---- 4 · late night, so the app is in dark mode ---- */
+  .scr--3 {
+    background: #000;
+    color: #F5F5F5;
+
+    .head { border-color: #232326; }
+    .pic--store { background-blend-mode: normal; }
+    .msg--store, .input { background: #262629; }
+  }
+
+  /* ---- 5 · WhatsApp ---- */
+  .chat--wa {
+    background:
+      radial-gradient(circle at 20% 30%, rgba(#B9A88F, 0.22) 0 0.16em, transparent 0.18em) 0 0 / 2.2em 2.2em,
+      radial-gradient(circle at 70% 75%, transparent 0 0.2em, rgba(#B9A88F, 0.2) 0.21em 0.27em, transparent 0.29em) 0 0 / 2.2em 2.2em,
+      #F1EAE0;
+
+    .when { padding: 0.35em 0.9em; border-radius: 0.6em; background: #fff; box-shadow: 0 1px 1px rgba(#000, 0.1); }
+  }
+
+  .wa {
+    position: relative;
+    align-self: flex-start;
+    width: 86%;
+    padding: 0.25em;
+    border-radius: 0.2em 0.8em 0.8em 0.8em;
+    background: #fff;
+    box-shadow: 0 1px 1.5px rgba(#000, 0.16);
+
+    &::before { content: ''; position: absolute; left: -0.42em; top: 0; border: 0.45em solid transparent; border-top-color: #fff; border-left-width: 0; }
+    img { display: block; width: 100%; height: 7.4em; object-fit: cover; object-position: 50% 55%; border-radius: 0.6em; }
+    p { padding: 0.45em 0.5em 0.3em; font-size: 0.74em; }
+    b { font-weight: 700; }
+    time { display: flex; justify-content: flex-end; align-items: center; gap: 0.3em; margin-top: 0.15em; font-size: 0.8em; color: #667781; }
+    time svg { width: 1.6em; height: 1em; color: #53BDEB; stroke-width: 1.5; }
+
+    &--me {
+      align-self: flex-end;
+      width: auto;
+      max-width: 84%;
+      background: #D9FDD3;
+      border-radius: 0.8em 0.2em 0.8em 0.8em;
+      &::before { left: auto; right: -0.42em; border-width: 0.45em 0.45em 0.45em 0; border-color: #D9FDD3 transparent transparent; border-left: 0; border-right: 0.45em solid transparent; }
+    }
+  }
+
+  .wa__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+    margin-top: 0.3em;
+    padding: 0.65em 0 0.5em;
+    border-top: 1px solid #E9EDEF;
+    color: $wa-green;
+    font-size: 0.76em;
+    font-weight: 600;
+
+    svg { width: 1.05em; height: 1.05em; stroke-width: 2.2; }
+  }
+
+  .input--wa {
+    margin: 0;
+    padding: 0.5em 0.7em 1.35em;
+    border-radius: 0;
+    background: #F6F5F3;
+
+    .input__hint { height: 2.3em; border-radius: 99px; border: 1px solid #E0DDD8; background: #fff; }
+  }
+
+  /* ---- 6 · activity ---- */
+  .scr--5 { background: #F6F4F8; }
+
+  .dash { padding: 0.4em 0.75em; }
+  .dash__title { display: block; padding: 0 0.1em 0.45em; font-size: 1.25em; font-weight: 700; letter-spacing: -0.02em; }
+
+  .dash small { display: block; font-size: 0.64em; color: $ig-grey; }
+
+  .dash__total {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0.8em 0.9em;
+    border-radius: 1.1em;
+    background: linear-gradient(135deg, #8B45F7, $secondary);
+    color: #fff;
+
+    small { color: rgba(#fff, 0.85); }
+    strong { font-size: 1.9em; line-height: 1.1; letter-spacing: -0.03em; }
+  }
+
+  .dash__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.25em;
+    height: 2.8em;
+
+    i { width: 0.42em; height: var(--h); border-radius: 9px; background: rgba(#fff, 0.45); transform-origin: bottom; }
+    i:nth-child(6) { background: #fff; }
+  }
+
+  .dash__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5em;
+    margin-top: 0.5em;
+
+    span { padding: 0.65em 0.8em; border-radius: 1em; background: #fff; box-shadow: 0 1px 3px rgba($ink, 0.06); }
+    strong { font-size: 1.3em; letter-spacing: -0.02em; }
+  }
+
+  .log {
+    margin-top: 0.5em;
+    padding: 0.1em 0.7em;
+    border-radius: 1em;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba($ink, 0.06);
+
+    p { display: flex; align-items: center; gap: 0.5em; padding: 0.55em 0; }
+    p + p { border-top: 1px solid #F0EDF3; }
+    b { display: block; font-size: 0.74em; font-weight: 600; }
+    em { padding: 0.25em 0.7em; border-radius: 99px; background: #E3F6EB; color: #13794A; font-size: 0.6em; font-style: normal; font-weight: 700; }
+    em.is-bad { background: #FDE8EC; color: #B81E40; }
+    &__text { flex: 1; min-width: 0; }
+  }
+
+  /* ============================================================
+     BEATS — start when a screen becomes active
+     ============================================================ */
+  .is-active .a { animation: beatIn 0.7s $turn var(--d) both; }
+  .is-active .msg__btn--swap span:first-child { animation: beatOut 0.3s ease var(--d) both; }
+  .is-active .msg__btn--swap span:last-child { animation: beatShow 0.3s ease var(--d) both; }
+  .is-active .ice--tap { animation: beatIn 0.7s $turn var(--d) both, tap 0.4s ease 1.6s both; }
+  .is-active .typing { animation: typing 1s ease 1.7s both; }
+  .is-active .dash__bars i { animation: grow 0.8s $turn var(--d) both; }
+
+  @keyframes beatIn { from { opacity: 0; transform: translateY(1em) scale(0.94); } to { opacity: 1; transform: none; } }
+  @keyframes beatOut { to { opacity: 0; } }
+  @keyframes beatShow { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes tap { 50%, 100% { background: #E9E4FF; border-color: #9B7BFF; } }
+  @keyframes typing { 0%, 100% { opacity: 0; } 20%, 85% { opacity: 1; } }
+  @keyframes grow { from { transform: scaleY(0); } to { transform: none; } }
+</style>

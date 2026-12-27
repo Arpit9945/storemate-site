@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import { site } from '../config/site';
 
 const groups = [
   {
@@ -42,7 +43,19 @@ const groups = [
     items: [
       {
         q: 'Which platforms does Storemate Connect support today?',
-        a: 'Instagram automation — comments, DMs, and story replies — is live today. WhatsApp broadcast automation.',
+        a: 'Instagram and WhatsApp. On Instagram it replies to comments, DMs and story replies. On WhatsApp it sends broadcasts with your approved templates.',
+      },
+      {
+        q: 'Which Instagram account do I need?',
+        a: 'A Business or Creator account. You connect it with Instagram login, and can disconnect or reconnect it whenever you want.',
+      },
+      {
+        q: 'How do I send a WhatsApp broadcast?',
+        a: 'Connect your WhatsApp Business number, pick an approved template and upload a CSV of customers. You see a preview before sending, and a sent and failed report after. Sending to a saved customer list is coming soon.',
+      },
+      {
+        q: 'How much does Storemate Connect cost?',
+        a: `The Pro plan is ${site.products.connect.proPrice.label}, and you can apply a coupon code if you have one. The wallet is separate: you add money to it with Razorpay.`,
       },
       {
         q: 'Does Storemate Connect use Instagram\u2019s official API?',

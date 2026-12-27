@@ -26,7 +26,8 @@ export const site = {
       tagline: "Instagram & WhatsApp automation for your store.",
       url: `https://connect.${domain}`,
       status: "live" as const, // Instagram automation is live
-      whatsappStatus: "coming-soon" as const, // WhatsApp automation ships later
+      proPrice: { amount: 249, label: "₹249/month" },
+      whatsappStatus: "live" as const, // template broadcasts are live
     },
   },
 
